@@ -28,9 +28,25 @@
 - [需求分析 v1.1](./docs/requirements/需求分析_v1.0.md)
 - [架构设计 v1.0](./docs/architecture/架构设计_v1.0.md)
 
+## 快速启动
+
+```
+# 1. 准备环境变量
+cp deploy/.env.example deploy/.env
+
+# 2. 构建并启动全部容器（需先启动 Docker Desktop）
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+启动后访问：
+
+- 本机：http://localhost
+- 局域网：http://主机局域网 IP
+- 接口文档：http://localhost:8000/docs
+
 ## 当前状态
 
-架构设计已完成，待评审，工程代码尚未开始。评审通过后按 Docker Compose 骨架 → 后端 → 前端的顺序开发。
+全栈初版已完成：登录鉴权、队伍与邀请码、英雄池、竞技征召 BP、AI 教练（当前为 Mock，可切换真实大模型）。
 
 ## 仓库
 
