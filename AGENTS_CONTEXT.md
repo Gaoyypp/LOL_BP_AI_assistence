@@ -3,7 +3,7 @@
 > 本文件是项目的"交接手册"。任何新接手的 AI Agent 必须先完整阅读本文件，再阅读 `docs/requirements/需求分析_v1.0.md`。每次关键决策或阶段变化后，负责的 Agent 必须同步更新本文件。
 
 最后更新：2026-11-30
-当前文档版本：v1.1
+当前文档版本：v1.2
 
 ---
 
@@ -13,9 +13,10 @@
 
 ## 2. 当前阶段
 
-- 阶段：架构设计已产出，待负责人评审，尚未开始业务编码
-- 已交付：需求分析 v1.1、架构设计 v1.0、本上下文文件、仓库骨架
-- 下一步：评审通过后进入编码，顺序为 Docker Compose 骨架 → 后端（认证/队伍/英雄数据/英雄池/BP/AI Mock）→ 前端；大模型厂商未确定前 AI 部分先用 Mock
+- 阶段：后端工程已完成并通过端到端冒烟测试，前端待开发
+- 已交付：需求分析 v1.1、架构设计 v1.0、本上下文文件、可运行的 FastAPI 后端 + Compose（db/backend 两容器）
+- 下一步：开发 Vue3 前端并接入 Nginx 容器；大模型厂商确定后填环境变量即可切换，当前 Mock 可跑通全流程
+- 后端冒烟结论：注册/登录/JWT、建队/邀请码、DDragon 同步（173 英雄）、英雄池、20 步竞技征召、池内/池外分区、池外选用、重复/越权/无 token/结束后操作拦截均通过
 
 ## 3. 已确认的关键决策（不可擅自更改，变更需负责人同意）
 
@@ -75,8 +76,13 @@
 | Node.js | v22.23.2 |
 | Python | 3.13.18 |
 | Java | 21（本项目默认不用，仅环境中存在） |
-| Docker | 已安装：Docker 29.6.2 + Compose v5.3.1；Docker Desktop 守护进程当前未运行，compose up 前需先启动 |
-| PostgreSQL | 本地不原生安装，确定使用 Docker 容器（postgres:16-alpine），数据卷 pgdata |
+| Docker | 已安装：Docker 29.6.2 + Compose v5.3.1；Docker Desktop 需保持运行 |
+| PostgreSQL | 不原生安装，使用 Docker 容器 postgres:16-alpine，数据卷 pgdata，容器名 loll_bp_db |
+| 镜像加速 | Docker Hub 直连不通，已在 C:\Users\Administrator\.docker\daemon.json 配置 registry-mirrors（daocloud/1ms/xuanyuan/rat.dev），加速器失效时需更换 |
+| 后端容器 | 容器名 loll_bp_backend，宿主机 8000 端口，Swagger 文档 http://localhost:8000/docs |
+
+DDragon 关键坑（已修复）：中文包字段语义与英文相反，`name` 是称号（疾风剑豪）、`title` 才是英雄本名（亚索）；同步代码 name_cn 取 zh_CN 的 title。
+待优化：MockLLMProvider 关键词判断较粗，pick 场景可能命中 style 模板，真实模型接入后无影响，后续可细化。
 
 注意：PowerShell 中使用 `Test-Path`、`$env:变量名`；多命令用 `;` 或 `&&`，不要套用 Linux Bash 语法。
 
@@ -105,3 +111,4 @@
 | 2026-11-30 | 创建文件，记录需求分析阶段的全部决策与现状 |
 | 2026-11-30 | 升级 v1.1：新增 D8–D12，更新待确认清单与推送认证状态，同步需求分析 v1.1 |
 | 2026-11-30 | 确定 PostgreSQL 走 Docker 方案；产出架构设计 v1.0（库表/API/AI 适配层/Compose 部署）；补充 Docker 环境信息 |
+| 2026-11-30 | 升级 v1.2：完成 FastAPI 后端全部初版功能并通过冒烟测试；配置 Docker 镜像加速器；修复 DDragon 中文 name/title 取反问题 |
