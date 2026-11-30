@@ -25,11 +25,12 @@
 ## 文档索引
 
 - [项目上下文大纲（换 Agent 必读）](./AGENTS_CONTEXT.md)
-- [需求分析 v1.0](./docs/requirements/需求分析_v1.0.md)
+- [需求分析 v1.1](./docs/requirements/需求分析_v1.0.md)
+- [架构设计 v1.0](./docs/architecture/架构设计_v1.0.md)
 
 ## 当前状态
 
-需求分析阶段，工程代码尚未开始。待确认问题闭环后进入架构设计。
+架构设计已完成，待评审，工程代码尚未开始。评审通过后按 Docker Compose 骨架 → 后端 → 前端的顺序开发。
 
 ## 仓库
 
