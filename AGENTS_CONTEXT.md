@@ -75,7 +75,7 @@
 | Node.js | v22.23.2 |
 | Python | 3.13.18 |
 | Java | 21（本项目默认不用，仅环境中存在） |
-| PostgreSQL | 本地是否已安装待核实，架构阶段确认 |
+| PostgreSQL | 本地未安装（2026-11-30 核实，无服务、无 psql）；架构阶段确定安装方式：原生安装或 Docker 容器，待负责人确认 |
 
 注意：PowerShell 中使用 `Test-Path`、`$env:变量名`；多命令用 `;` 或 `&&`，不要套用 Linux Bash 语法。
 
