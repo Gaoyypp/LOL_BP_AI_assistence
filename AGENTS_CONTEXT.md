@@ -3,7 +3,7 @@
 > 本文件是项目的"交接手册"。任何新接手的 AI Agent 必须先完整阅读本文件，再阅读 `docs/requirements/需求分析_v1.0.md`。每次关键决策或阶段变化后，负责的 Agent 必须同步更新本文件。
 
 最后更新：2026-11-30
-当前文档版本：v1.3
+当前文档版本：v1.4
 
 ---
 
@@ -13,11 +13,11 @@
 
 ## 2. 当前阶段
 
-- 阶段：全栈初版已完成并验证通过，三容器运行中
+- 阶段：全栈初版 + 真实 AI 已接入并验证通过，三容器运行中
 - 已交付：需求分析 v1.1、架构设计 v1.0、本上下文文件、FastAPI 后端 + Vue3 前端 + Compose（db/backend/frontend 三容器）
 - 访问方式：本机 http://localhost；局域网 http://10.132.179.112（以太网 IP，可能随网络变化）；后端 Swagger http://localhost:8000/docs
-- 下一步：确定大模型厂商并填环境变量切换真实 AI；按 backlog 迭代新功能
-- 验证结论：后端注册/登录/JWT、建队/邀请码、DDragon 同步（173 英雄）、英雄池、20 步竞技征召、池内/池外分区、池外选用、各类拦截均通过；前端经 Nginx 反代的登录与鉴权链路验证通过
+- 下一步：做公网访问方案；按 backlog 迭代新功能
+- 验证结论：后端注册/登录/JWT、建队/邀请码、DDragon 同步（173 英雄）、英雄池、20 步竞技征召、池内/池外分区、池外选用、各类拦截均通过；前端经 Nginx 反代的登录与鉴权链路验证通过；DeepSeek 真实调用的风格分析/Ban/Pick/阵容评估四类场景均通过
 
 ## 3. 已确认的关键决策（不可擅自更改，变更需负责人同意）
 
@@ -84,11 +84,12 @@
 | 前端容器 | 容器名 loll_bp_frontend，Nginx alpine，宿主机 80 端口，反代 /api → backend:8000 |
 | 防火墙 | 已添加入站规则「LOL BP Web 80」放行 TCP 80，局域网可访问 |
 | 局域网 IP | 以太网 10.132.179.112（其余为 WSL/VMware 虚拟网卡），IP 变化时访问地址需同步更新 |
+| 大模型 | 已接入 DeepSeek：LLM_PROVIDER=openai_compatible，LLM_BASE_URL=https://api.deepseek.com/v1，LLM_MODEL=deepseek-chat；真实 Key 仅存于 deploy/.env（不入库），切换厂商只改 .env 无需改代码 |
 
 待优化：前端 Dockerfile 用 node:20，依赖 @vueuse/core 15 声明要求 node>=22（仅警告，构建运行正常），后续可升级为 node:22-alpine；npm install 耗时较长，可考虑锁 package-lock 或换 pnpm。
 
 DDragon 关键坑（已修复）：中文包字段语义与英文相反，`name` 是称号（疾风剑豪）、`title` 才是英雄本名（亚索）；同步代码 name_cn 取 zh_CN 的 title。
-待优化：MockLLMProvider 关键词判断较粗，pick 场景可能命中 style 模板，真实模型接入后无影响，后续可细化。
+待优化：MockLLMProvider 关键词判断较粗，仅作为离线/无 Key 回退使用，真实场景已由 DeepSeek 接管。
 
 注意：PowerShell 中使用 `Test-Path`、`$env:变量名`；多命令用 `;` 或 `&&`，不要套用 Linux Bash 语法。
 
@@ -99,7 +100,7 @@ DDragon 关键坑（已修复）：中文包字段语义与英文相反，`name`
 - Q7 克制来源：初版依赖模型知识，结构化克制表后续
 - Q8 胜负录入初版不做；队员 BP 默认仅查看
 - Q9 多队/兼任：初版不支持
-- Q10 大模型厂商与 Key：仍待确认，开发先用 Mock
+- Q10 大模型厂商与 Key：已闭环，选用 DeepSeek（deepseek-chat），Key 走 .env 环境变量不入库
 - Q12 后续功能：负责人持续补充，backlog 见需求文档第 9 节
 
 ## 9. 交接指引（给下一个 Agent）
@@ -119,3 +120,4 @@ DDragon 关键坑（已修复）：中文包字段语义与英文相反，`name`
 | 2026-11-30 | 确定 PostgreSQL 走 Docker 方案；产出架构设计 v1.0（库表/API/AI 适配层/Compose 部署）；补充 Docker 环境信息 |
 | 2026-11-30 | 升级 v1.2：完成 FastAPI 后端全部初版功能并通过冒烟测试；配置 Docker 镜像加速器；修复 DDragon 中文 name/title 取反问题 |
 | 2026-11-30 | 升级 v1.3：完成 Vue3 前端与 Nginx 容器，添加防火墙规则，全栈初版局域网可访问 |
+| 2026-11-30 | 升级 v1.4：接入 DeepSeek 真实大模型，风格/Ban/Pick/阵容四类调用验证通过，补充 .env.example 配置示例 |
